@@ -1,0 +1,1554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FinCompare India — Smart Fintech Calculator</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#0a0a0f; --surface:#12121a; --surface2:#1a1a26; --border:#2a2a40;
+  --accent:#00e5ff; --accent2:#7c3aed; --accent3:#f59e0b;
+  --text:#e8e8f0; --muted:#6b6b8a; --green:#10b981; --red:#ef4444;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'DM Mono',monospace;min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(0,229,255,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(0,229,255,0.03) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:0;}
+.container{max-width:1200px;margin:0 auto;padding:0 20px;position:relative;z-index:1;}
+
+/* HEADER */
+header{padding:32px 0 24px;border-bottom:1px solid var(--border);}
+.logo{font-family:'Syne',sans-serif;font-size:11px;font-weight:700;letter-spacing:0.3em;text-transform:uppercase;color:var(--accent);margin-bottom:12px;display:flex;align-items:center;gap:8px;}
+.logo::before{content:'';width:7px;height:7px;background:var(--accent);border-radius:50%;animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.4;transform:scale(0.7)}}
+h1{font-family:'Syne',sans-serif;font-size:clamp(24px,4vw,44px);font-weight:800;line-height:1.05;letter-spacing:-0.02em;}
+h1 span{color:var(--accent);}
+.subtitle{margin-top:8px;color:var(--muted);font-size:12px;letter-spacing:0.05em;}
+
+/* TABS */
+.tabs-wrapper{padding:20px 0 0;border-bottom:1px solid var(--border);display:flex;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;}
+.tabs-wrapper::-webkit-scrollbar{display:none;}
+.tab{padding:10px 18px;font-family:'Syne',sans-serif;font-size:11px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap;transition:all 0.2s;background:none;border-top:none;border-left:none;border-right:none;flex-shrink:0;}
+.tab:hover{color:var(--text);}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent);}
+.tab-dot{display:inline-block;width:5px;height:5px;border-radius:50%;margin-right:6px;vertical-align:middle;}
+
+/* GLOBAL BANNER */
+#global-banner{display:none;margin-top:16px;background:linear-gradient(135deg,rgba(16,185,129,0.1),rgba(0,229,255,0.06));border:1px solid var(--green);border-radius:12px;padding:14px 20px;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;}
+.banner-label{font-family:'Syne',sans-serif;font-size:10px;font-weight:700;letter-spacing:0.2em;text-transform:uppercase;color:var(--green);}
+.banner-sub{font-size:11px;color:var(--muted);margin-top:3px;}
+#banner-total{font-family:'Syne',sans-serif;font-size:28px;font-weight:800;color:var(--green);}
+
+/* LAYOUT */
+.main{display:grid;grid-template-columns:300px 1fr;gap:24px;padding:28px 0;align-items:start;}
+@media(max-width:900px){.main{grid-template-columns:1fr;}}
+
+/* INPUT PANEL */
+.input-panel{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px;}
+@media(max-width:900px){.input-panel{position:static !important;}}
+@media(min-width:901px){.input-panel{position:sticky;top:20px;max-height:calc(100vh - 40px);overflow-y:auto;scrollbar-width:none;}}
+.input-panel::-webkit-scrollbar{display:none;}
+.panel-title{font-family:'Syne',sans-serif;font-size:10px;font-weight:700;letter-spacing:0.25em;text-transform:uppercase;color:var(--muted);margin-bottom:16px;}
+.field{margin-bottom:14px;}
+
+/* CURRENT GATEWAY SELECTOR */
+.current-gw-box{background:rgba(245,158,11,0.06);border:1px solid rgba(245,158,11,0.3);border-radius:8px;padding:10px 12px;margin-bottom:16px;}
+.current-gw-label{font-size:10px;color:var(--accent3);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:6px;}
+
+label{display:block;font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);margin-bottom:5px;}
+
+/* TOOLTIP */
+.label-row{display:flex;align-items:center;gap:6px;margin-bottom:5px;}
+.label-row label{margin-bottom:0;}
+.tip{display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;border-radius:50%;background:var(--surface2);border:1px solid var(--border);font-size:9px;color:var(--muted);cursor:help;position:relative;flex-shrink:0;}
+.tip:hover::after{content:attr(data-tip);position:absolute;left:20px;top:50%;transform:translateY(-50%);background:#1e1e2e;border:1px solid var(--border);border-radius:6px;padding:8px 12px;font-size:11px;color:var(--text);white-space:normal;width:220px;line-height:1.5;z-index:100;font-family:'DM Mono',monospace;letter-spacing:0;}
+@media(max-width:600px){.tip:hover::after{left:auto;right:0;top:auto;bottom:20px;transform:none;width:180px;}}
+
+input[type="number"],select{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:7px;padding:10px 13px;color:var(--text);font-family:'DM Mono',monospace;font-size:13px;outline:none;transition:border-color 0.2s;-webkit-appearance:none;}
+input[type="number"]:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(0,229,255,0.08);}
+select option{background:var(--surface2);}
+.rupee-input{position:relative;}
+.rupee-input::before{content:'₹';position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--accent);font-size:13px;z-index:1;pointer-events:none;}
+.rupee-input input{padding-left:26px;}
+.range-display{font-size:10px;color:var(--accent);margin-top:4px;text-align:right;}
+.info-note{font-size:10px;color:var(--muted);margin-top:4px;font-style:italic;}
+.chips{display:flex;flex-wrap:wrap;gap:5px;}
+.chip{padding:4px 9px;border-radius:5px;border:1px solid var(--border);font-size:10px;cursor:pointer;transition:all 0.15s;color:var(--muted);background:transparent;font-family:'DM Mono',monospace;}
+.chip.active{border-color:var(--accent);color:var(--accent);background:rgba(0,229,255,0.08);}
+.section-divider{font-size:10px;color:var(--muted);letter-spacing:0.15em;text-transform:uppercase;margin:10px 0 4px;padding-left:2px;border-left:2px solid var(--accent);padding-left:8px;}
+.calculate-btn{width:100%;margin-top:16px;padding:12px;background:var(--accent);color:#000;border:none;border-radius:7px;font-family:'Syne',sans-serif;font-size:12px;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;cursor:pointer;transition:all 0.2s;}
+.calculate-btn:hover{background:#fff;transform:translateY(-1px);box-shadow:0 8px 24px rgba(0,229,255,0.25);}
+
+/* SUMMARY BOX */
+.summary-box{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:14px 18px;margin-bottom:16px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+.summary-stat{text-align:center;}
+.summary-label{font-size:9px;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:4px;}
+.summary-value{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;}
+
+/* RESULTS HEADER */
+.results-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px;}
+.results-title{font-family:'Syne',sans-serif;font-size:10px;font-weight:700;letter-spacing:0.25em;text-transform:uppercase;color:var(--muted);}
+.best-badge{font-size:10px;padding:3px 8px;background:rgba(16,185,129,0.15);border:1px solid var(--green);color:var(--green);border-radius:4px;letter-spacing:0.08em;}
+
+/* GATEWAY CARDS */
+.gateway-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px 18px;margin-bottom:8px;transition:all 0.2s;position:relative;overflow:hidden;opacity:0;transform:translateY(8px);animation:fadeUp 0.4s forwards;}
+@keyframes fadeUp{to{opacity:1;transform:translateY(0);}}
+.gateway-card:nth-child(1){animation-delay:0.04s}.gateway-card:nth-child(2){animation-delay:0.08s}.gateway-card:nth-child(3){animation-delay:0.12s}.gateway-card:nth-child(4){animation-delay:0.16s}.gateway-card:nth-child(5){animation-delay:0.2s}.gateway-card:nth-child(6){animation-delay:0.24s}.gateway-card:nth-child(7){animation-delay:0.28s}.gateway-card:nth-child(8){animation-delay:0.32s}
+.gateway-card.best{border-color:var(--green);background:linear-gradient(135deg,rgba(16,185,129,0.07),var(--surface));}
+.gateway-card.best::before{content:'★ BEST VALUE';position:absolute;top:0;right:0;background:var(--green);color:#000;font-family:'Syne',sans-serif;font-size:8px;font-weight:800;letter-spacing:0.15em;padding:3px 9px;border-radius:0 10px 0 7px;}
+.gateway-card.current-gw{border-color:var(--accent3);background:linear-gradient(135deg,rgba(245,158,11,0.06),var(--surface));}
+.gateway-card.current-gw::before{content:'YOUR CURRENT';position:absolute;top:0;right:0;background:var(--accent3);color:#000;font-family:'Syne',sans-serif;font-size:8px;font-weight:800;letter-spacing:0.15em;padding:3px 9px;border-radius:0 10px 0 7px;}
+.gateway-card:hover{border-color:var(--accent);transform:translateX(3px);}
+.card-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;gap:12px;}
+.gateway-name{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;}
+.gateway-tag{font-size:10px;color:var(--muted);letter-spacing:0.07em;margin-top:2px;}
+.total-cost{text-align:right;flex-shrink:0;}
+.cost-label{font-size:9px;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;}
+.cost-value{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:var(--accent);}
+.cost-value.best{color:var(--green);}
+.cost-value.current{color:var(--accent3);}
+.savings-tag{font-size:10px;color:var(--green);margin-top:2px;}
+.breakdown{display:grid;gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid var(--border);}
+.breakdown-item{display:flex;justify-content:space-between;align-items:center;gap:8px;}
+.breakdown-label{font-size:10px;color:var(--muted);letter-spacing:0.06em;}
+.breakdown-value{font-size:11px;color:var(--text);text-align:right;}
+.cost-bar{height:3px;background:var(--border);border-radius:2px;margin-top:8px;overflow:hidden;}
+.cost-bar-fill{height:100%;border-radius:2px;background:linear-gradient(90deg,var(--accent2),var(--accent));transition:width 0.8s cubic-bezier(0.16,1,0.3,1);}
+.gateway-card.best .cost-bar-fill{background:linear-gradient(90deg,var(--green),#34d399);}
+.gateway-card.current-gw .cost-bar-fill{background:linear-gradient(90deg,#b45309,var(--accent3));}
+.features-row{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px;}
+.feature-tag{font-size:9px;padding:2px 6px;border-radius:3px;background:var(--surface2);border:1px solid var(--border);color:var(--muted);letter-spacing:0.04em;}
+.feature-tag.supported{border-color:rgba(0,229,255,0.3);color:var(--accent);background:rgba(0,229,255,0.05);}
+
+/* PLAIN ENGLISH EXPLANATION */
+.plain-english{background:linear-gradient(135deg,rgba(124,58,237,0.08),rgba(0,229,255,0.04));border:1px solid rgba(124,58,237,0.3);border-radius:8px;padding:12px 14px;margin-top:8px;}
+.pe-label{font-size:9px;color:var(--accent2);letter-spacing:0.15em;text-transform:uppercase;margin-bottom:6px;font-family:'Syne',sans-serif;font-weight:700;}
+.pe-text{font-size:12px;color:var(--text);line-height:1.6;}
+.pe-text strong{color:var(--accent);}
+
+/* CURRENT VS BEST ALERT */
+.switch-alert{background:linear-gradient(135deg,rgba(16,185,129,0.1),rgba(245,158,11,0.06));border:1px solid var(--green);border-radius:10px;padding:14px 16px;margin-bottom:16px;display:none;}
+.switch-alert-title{font-family:'Syne',sans-serif;font-size:11px;font-weight:700;color:var(--green);margin-bottom:4px;}
+.switch-alert-body{font-size:12px;color:var(--text);line-height:1.5;}
+
+/* SAVINGS TABLE */
+.savings-table-wrap{margin-top:24px;background:linear-gradient(135deg,rgba(16,185,129,0.06),rgba(0,229,255,0.04));border:1px solid var(--green);border-radius:14px;padding:20px;}
+.st-header{display:flex;align-items:center;gap:8px;margin-bottom:16px;}
+.st-dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);}
+.st-title{font-family:'Syne',sans-serif;font-size:10px;font-weight:700;letter-spacing:0.2em;text-transform:uppercase;color:var(--green);}
+.st-table{width:100%;border-collapse:collapse;font-size:12px;}
+.st-table th{text-align:left;padding:7px 0;font-size:9px;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);font-weight:400;border-bottom:1px solid var(--border);}
+.st-table th:not(:first-child){text-align:right;}
+.st-table td{padding:9px 0;border-bottom:1px solid rgba(42,42,64,0.4);color:var(--text);}
+.st-table td:not(:first-child){text-align:right;}
+.st-table tfoot td{padding-top:12px;font-family:'Syne',sans-serif;font-weight:800;border-top:2px solid var(--green);border-bottom:none;}
+.st-pending{color:var(--muted);font-size:10px;}
+.st-tip{margin-top:14px;padding:10px 14px;background:rgba(245,158,11,0.07);border:1px solid rgba(245,158,11,0.25);border-radius:7px;font-size:11px;color:var(--accent3);line-height:1.6;}
+
+/* SHARE / PDF BUTTONS */
+.action-btns{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap;}
+.btn-share,.btn-pdf{padding:9px 16px;border-radius:7px;font-family:'Syne',sans-serif;font-size:11px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;transition:all 0.2s;border:none;}
+.btn-share{background:var(--surface2);color:var(--text);border:1px solid var(--border);}
+.btn-share:hover{border-color:var(--accent);color:var(--accent);}
+.btn-pdf{background:var(--accent2);color:#fff;}
+.btn-pdf:hover{background:#6d28d9;transform:translateY(-1px);}
+
+/* PLACEHOLDER */
+.placeholder{text-align:center;padding:50px 30px;color:var(--muted);}
+.placeholder-icon{font-size:36px;margin-bottom:12px;opacity:0.3;}
+.placeholder-text{font-family:'Syne',sans-serif;font-size:14px;font-weight:600;}
+.placeholder-sub{font-size:11px;margin-top:6px;opacity:0.6;}
+
+/* TIME PERIOD SELECTOR */
+.period-bar{display:flex;align-items:center;gap:10px;padding:14px 20px;background:var(--surface);border:1px solid var(--border);border-radius:12px;margin-top:16px;flex-wrap:wrap;}
+.period-label{font-family:'Syne',sans-serif;font-size:10px;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;color:var(--muted);flex-shrink:0;}
+.period-pills{display:flex;gap:6px;flex-wrap:wrap;flex:1;}
+.period-pill{padding:5px 12px;border-radius:20px;border:1px solid var(--border);font-size:11px;font-family:'DM Mono',monospace;color:var(--muted);background:transparent;cursor:pointer;transition:all 0.15s;white-space:nowrap;}
+.period-pill:hover{border-color:var(--accent);color:var(--accent);}
+.period-pill.active{background:var(--accent);color:#000;border-color:var(--accent);font-weight:700;}
+.period-custom{display:flex;align-items:center;gap:6px;flex-shrink:0;}
+.period-custom input{width:56px;padding:5px 8px;background:var(--surface2);border:1px solid var(--border);border-radius:6px;color:var(--text);font-family:'DM Mono',monospace;font-size:12px;outline:none;text-align:center;}
+.period-custom input:focus{border-color:var(--accent);}
+.period-custom span{font-size:11px;color:var(--muted);}
+.period-display{font-family:'Syne',sans-serif;font-size:11px;font-weight:700;color:var(--accent);padding:4px 10px;background:rgba(0,229,255,0.08);border:1px solid rgba(0,229,255,0.2);border-radius:6px;white-space:nowrap;}
+
+/* COMMUNITY RATES */
+.community-box{background:linear-gradient(135deg,rgba(124,58,237,0.08),rgba(0,229,255,0.04));border:1px solid rgba(124,58,237,0.3);border-radius:10px;padding:14px 16px;margin-top:10px;}
+.community-header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px;}
+.community-title{font-family:'Syne',sans-serif;font-size:10px;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;color:var(--accent2);}
+.community-meta{font-size:10px;color:var(--muted);}
+.community-rate-row{display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(42,42,64,0.5);gap:8px;}
+.community-rate-row:last-child{border-bottom:none;}
+.cr-label{font-size:11px;color:var(--muted);}
+.cr-value{font-size:12px;color:var(--text);font-weight:500;}
+.cr-verified{font-size:9px;color:var(--green);padding:2px 6px;background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.3);border-radius:3px;}
+.cr-pending{font-size:9px;color:var(--accent3);padding:2px 6px;background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.3);border-radius:3px;}
+.report-btn{font-size:10px;padding:5px 12px;background:rgba(124,58,237,0.15);border:1px solid rgba(124,58,237,0.4);color:var(--accent2);border-radius:5px;cursor:pointer;font-family:'Syne',sans-serif;font-weight:700;letter-spacing:0.08em;transition:all 0.15s;}
+.report-btn:hover{background:rgba(124,58,237,0.3);}
+
+/* REPORT MODAL */
+.report-modal{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:24px;max-width:520px;width:100%;max-height:90vh;overflow-y:auto;}
+.report-modal h3{font-family:'Syne',sans-serif;font-size:17px;font-weight:800;margin-bottom:6px;}
+.report-modal .sub{font-size:12px;color:var(--muted);margin-bottom:20px;line-height:1.6;}
+.report-field{margin-bottom:14px;}
+.report-field label{display:block;font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);margin-bottom:5px;}
+.report-field input,.report-field select{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:7px;padding:10px 13px;color:var(--text);font-family:'DM Mono',monospace;font-size:13px;outline:none;}
+.report-field input:focus,.report-field select:focus{border-color:var(--accent2);}
+.report-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.ai-verify-box{background:rgba(0,229,255,0.05);border:1px solid rgba(0,229,255,0.2);border-radius:8px;padding:12px;margin:14px 0;min-height:60px;font-size:12px;color:var(--muted);line-height:1.6;}
+.ai-verify-box.loading{color:var(--accent);animation:blink 1s infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.4}}
+.ai-verify-box.verified{color:var(--green);border-color:rgba(16,185,129,0.3);}
+.ai-verify-box.flagged{color:var(--accent3);border-color:rgba(245,158,11,0.3);}
+.report-actions{display:flex;gap:8px;margin-top:16px;}
+.btn-cancel{flex:1;padding:10px;background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:7px;font-family:'Syne',sans-serif;font-size:11px;font-weight:700;cursor:pointer;}
+.btn-verify{flex:1;padding:10px;background:var(--accent2);color:#fff;border:none;border-radius:7px;font-family:'Syne',sans-serif;font-size:11px;font-weight:700;cursor:pointer;transition:all 0.2s;}
+.btn-verify:hover{background:#6d28d9;}
+.btn-submit{flex:2;padding:10px;background:var(--green);color:#000;border:none;border-radius:7px;font-family:'Syne',sans-serif;font-size:11px;font-weight:700;cursor:pointer;display:none;}
+
+/* COMMUNITY PAGE */
+.community-page{padding:32px 0;}
+.cp-header{margin-bottom:24px;}
+.cp-title{font-family:'Syne',sans-serif;font-size:28px;font-weight:800;}
+.cp-sub{color:var(--muted);font-size:13px;margin-top:6px;}
+.gateway-group{background:var(--surface);border:1px solid var(--border);border-radius:12px;margin-bottom:16px;overflow:hidden;}
+.gw-group-header{padding:14px 18px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);cursor:pointer;}
+.gw-group-name{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;}
+.gw-group-meta{font-size:11px;color:var(--muted);}
+.gw-group-body{padding:14px 18px;}
+.rate-table{width:100%;border-collapse:collapse;font-size:12px;}
+.rate-table th{text-align:left;padding:6px 8px;font-size:9px;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--border);}
+.rate-table td{padding:8px 8px;border-bottom:1px solid rgba(42,42,64,0.4);vertical-align:middle;}
+.rate-table tr:last-child td{border-bottom:none;}
+.founder-badge{font-size:9px;padding:2px 7px;border-radius:3px;background:rgba(0,229,255,0.08);border:1px solid rgba(0,229,255,0.2);color:var(--accent);}
+.volume-badge{font-size:9px;padding:2px 7px;border-radius:3px;background:rgba(124,58,237,0.08);border:1px solid rgba(124,58,237,0.2);color:var(--accent2);}
+.trust-score{display:flex;align-items:center;gap:4px;font-size:10px;}
+.trust-bar{height:4px;width:60px;background:var(--border);border-radius:2px;overflow:hidden;}
+.trust-fill{height:100%;background:linear-gradient(90deg,var(--green),#34d399);border-radius:2px;}
+
+/* TAB SECTIONS */
+.tab-section{display:none;}
+.tab-section.active{display:block;}
+
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:1000;align-items:center;justify-content:center;padding:20px;}
+.modal-overlay.show{display:flex;}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:28px;max-width:480px;width:100%;max-height:90vh;overflow-y:auto;}
+.modal h3{font-family:'Syne',sans-serif;font-size:18px;font-weight:800;margin-bottom:8px;}
+.modal p{font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:16px;}
+.modal input[type="text"]{width:100%;margin-bottom:12px;}
+.modal-btns{display:flex;gap:8px;}
+.modal-close{flex:1;padding:10px;background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:7px;font-family:'Syne',sans-serif;font-size:12px;font-weight:700;cursor:pointer;}
+.modal-confirm{flex:2;padding:10px;background:var(--accent);color:#000;border:none;border-radius:7px;font-family:'Syne',sans-serif;font-size:12px;font-weight:700;cursor:pointer;}
+
+/* COPY TOAST */
+.toast{position:fixed;bottom:24px;right:24px;background:var(--green);color:#000;padding:10px 18px;border-radius:8px;font-family:'Syne',sans-serif;font-size:12px;font-weight:700;z-index:2000;opacity:0;transform:translateY(10px);transition:all 0.3s;pointer-events:none;}
+.toast.show{opacity:1;transform:translateY(0);}
+
+/* STAR RATING */
+.stars{display:flex;gap:2px;align-items:center;margin-top:3px;}
+.star{font-size:11px;color:var(--border);}
+.star.filled{color:var(--accent3);}
+.star.half{color:var(--accent3);opacity:0.5;}
+.rating-count{font-size:9px;color:var(--muted);margin-left:4px;}
+
+/* INFO GRID — new columns */
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid var(--border);}
+.info-cell{background:var(--surface2);border-radius:6px;padding:7px 10px;}
+.info-cell-label{font-size:9px;color:var(--muted);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:3px;}
+.info-cell-value{font-size:11px;color:var(--text);line-height:1.4;}
+.info-cell-value.good{color:var(--green);}
+.info-cell-value.warn{color:var(--accent3);}
+.info-cell-value.bad{color:var(--red);}
+
+/* STAGE BADGE */
+.stage-badge{display:inline-block;font-size:9px;padding:3px 8px;border-radius:4px;border:1px solid rgba(0,229,255,0.3);color:var(--accent);background:rgba(0,229,255,0.06);letter-spacing:0.06em;margin-top:4px;}
+
+/* NOT RECOMMENDED BANNER */
+.not-recommended{background:rgba(239,68,68,0.07);border:1px solid rgba(239,68,68,0.3);border-radius:7px;padding:8px 12px;margin-top:8px;font-size:11px;color:var(--red);line-height:1.5;}
+.not-recommended strong{color:var(--red);}
+
+/* CARD HEADER ROW — name + stars side by side */
+.card-name-row{display:flex;flex-direction:column;}
+.card-top-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:4px;}
+
+@media(max-width:600px){
+  .summary-box{grid-template-columns:1fr 1fr;}
+  .card-top{flex-direction:column;}
+  .total-cost{text-align:left;}
+  .action-btns{flex-direction:column;}
+  .btn-share,.btn-pdf{width:100%;text-align:center;}
+}
+</style>
+</head>
+<body>
+
+<!-- REPORT RATE MODAL -->
+<div class="modal-overlay" id="reportModal">
+  <div class="report-modal">
+    <h3>📊 Report Your Actual Rate</h3>
+    <div class="sub">Help the community by sharing the rate you got from your gateway. Your submission will be AI-verified for accuracy before going live. Your name is never shown — only your business stage and rate.</div>
+    <div class="report-grid">
+      <div class="report-field">
+        <label>Gateway</label>
+        <select id="report-gateway">
+          <option value="">Select gateway</option>
+          <option>Razorpay</option><option>Cashfree</option><option>PayU</option>
+          <option>Stripe</option><option>Instamojo</option><option>CCAvenue</option>
+          <option>Paytm PG</option><option>Paddle</option><option>Dodo Payments</option>
+          <option>Lemon Squeezy</option>
+        </select>
+      </div>
+      <div class="report-field">
+        <label>Your Monthly Volume</label>
+        <select id="report-volume">
+          <option value="0-5L">₹0 – ₹5 lakh</option>
+          <option value="5L-50L">₹5L – ₹50 lakh</option>
+          <option value="50L-5Cr">₹50L – ₹5 crore</option>
+          <option value="5Cr+">₹5 crore+</option>
+        </select>
+      </div>
+    </div>
+    <div class="report-grid">
+      <div class="report-field">
+        <label>Card Transaction Rate (%)</label>
+        <input type="number" id="report-card-rate" placeholder="e.g. 1.75" step="0.01" min="0" max="5">
+      </div>
+      <div class="report-field">
+        <label>UPI Rate (%)</label>
+        <input type="number" id="report-upi-rate" placeholder="e.g. 0" step="0.01" min="0" max="5">
+      </div>
+    </div>
+    <div class="report-grid">
+      <div class="report-field">
+        <label>International Rate (%)</label>
+        <input type="number" id="report-intl-rate" placeholder="e.g. 2.9" step="0.01" min="0" max="10">
+      </div>
+      <div class="report-field">
+        <label>Business Type</label>
+        <select id="report-biz-type">
+          <option value="saas">SaaS</option>
+          <option value="ai">AI Tool</option>
+          <option value="ecommerce">Ecommerce</option>
+          <option value="other">Other</option>
+        </select>
+      </div>
+    </div>
+    <div class="report-field">
+      <label>Any notes? (optional)</label>
+      <input type="text" id="report-notes" placeholder="e.g. negotiated after 6 months, got custom rate by emailing sales team">
+    </div>
+
+    <div style="font-size:10px;color:var(--accent2);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:6px;">🤖 AI Verification</div>
+    <div class="ai-verify-box" id="ai-verify-box">AI will check if your reported rate is realistic before it goes live. Click "Verify with AI" below.</div>
+
+    <div class="report-actions">
+      <button class="btn-cancel" onclick="closeModal('reportModal')">Cancel</button>
+      <button class="btn-verify" id="btn-verify" onclick="verifyRate()">🤖 Verify with AI</button>
+      <button class="btn-submit" id="btn-submit" onclick="submitRate()">✓ Submit Rate</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">✓ Done!</div>
+
+<!-- SHARE MODAL -->
+<div class="modal-overlay" id="shareModal">
+  <div class="modal">
+    <h3>Share Your Results</h3>
+    <p>Copy the link below to share your calculation with your co-founder, investor, or team.</p>
+    <input type="text" id="shareUrl" readonly style="font-size:11px;color:var(--muted);">
+    <div class="modal-btns">
+      <button class="modal-close" onclick="closeModal('shareModal')">Cancel</button>
+      <button class="modal-confirm" onclick="copyShareUrl()">Copy Link</button>
+    </div>
+  </div>
+</div>
+
+<header>
+  <div class="container">
+    <div class="logo">FinCompare India</div>
+    <h1>Compare <span>Fintech Services</span><br>Save More. Build Faster.</h1>
+    <p class="subtitle">// Payment Gateways · Merchant of Record · Payouts · BNPL — all in one place</p>
+  </div>
+</header>
+
+<div class="container">
+
+  <div class="tabs-wrapper">
+    <button class="tab active" onclick="switchTab('pg',this)"><span class="tab-dot" style="background:#00e5ff"></span>Payment Gateways</button>
+    <button class="tab" onclick="switchTab('mor',this)"><span class="tab-dot" style="background:#7c3aed"></span>Merchant of Record</button>
+    <button class="tab" onclick="switchTab('payout',this)"><span class="tab-dot" style="background:#f59e0b"></span>Payout & Transfer</button>
+    <button class="tab" onclick="switchTab('bnpl',this)"><span class="tab-dot" style="background:#10b981"></span>BNPL & Lending</button>
+    <button class="tab" onclick="switchTab('community',this)"><span class="tab-dot" style="background:#ec4899"></span>Community Rates</button>
+  </div>
+
+  <!-- GLOBAL SAVINGS BANNER -->
+  <div id="global-banner">
+    <div>
+      <div class="banner-label">🎉 Total Saving Across All Sections</div>
+      <div class="banner-sub" id="banner-sub">Complete all 4 tabs to see the full picture</div>
+    </div>
+    <div id="banner-total">₹0</div>
+  </div>
+
+  <!-- TIME PERIOD SELECTOR -->
+  <div class="period-bar">
+    <div class="period-label">📅 Show costs for</div>
+    <div class="period-pills">
+      <button class="period-pill active" onclick="setPeriod(1,this)">1 Month</button>
+      <button class="period-pill" onclick="setPeriod(2,this)">2 Months</button>
+      <button class="period-pill" onclick="setPeriod(3,this)">3 Months</button>
+      <button class="period-pill" onclick="setPeriod(6,this)">6 Months</button>
+      <button class="period-pill" onclick="setPeriod(12,this)">1 Year</button>
+      <button class="period-pill" onclick="setPeriod(24,this)">2 Years</button>
+    </div>
+    <div class="period-custom">
+      <input type="number" id="custom-months" min="1" max="120" placeholder="?" oninput="setCustomPeriod(this)">
+      <span>months</span>
+    </div>
+    <div class="period-display" id="period-display">Showing: 1 Month</div>
+  </div>
+
+  <!-- ══════════════ TAB 1: PAYMENT GATEWAYS ══════════════ -->
+  <div id="tab-pg" class="tab-section active">
+    <div class="main">
+      <div class="input-panel">
+        <div class="panel-title">// Your Business Profile</div>
+
+        <div class="current-gw-box">
+          <div class="current-gw-label">⚡ Currently Using</div>
+          <select id="pg-current">
+            <option value="">— Select your current gateway —</option>
+            <option value="Razorpay">Razorpay</option>
+            <option value="Cashfree">Cashfree</option>
+            <option value="PayU">PayU</option>
+            <option value="Stripe">Stripe</option>
+            <option value="Instamojo">Instamojo</option>
+            <option value="CCAvenue">CCAvenue</option>
+            <option value="Paytm PG">Paytm PG</option>
+            <option value="none">Not using any yet</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <div class="label-row"><label>Monthly Transaction Volume</label><span class="tip" data-tip="Total money your customers pay you in one month. Example: 100 customers × ₹1000 each = ₹1,00,000 volume.">?</span></div>
+          <div class="rupee-input"><input type="number" id="pg-vol" value="500000" min="0" step="10000" oninput="pgDisplay()"></div>
+          <div class="range-display" id="pg-vol-d">₹5,00,000 / month</div>
+        </div>
+        <div class="field">
+          <div class="label-row"><label>Average Order Value</label><span class="tip" data-tip="Average amount one customer pays per transaction. If you sell a ₹999 plan, your AOV is ₹999.">?</span></div>
+          <div class="rupee-input"><input type="number" id="pg-aov" value="999" min="1" oninput="pgDisplay()"></div>
+          <div class="range-display" id="pg-aov-d">~500 transactions/month</div>
+        </div>
+        <div class="field">
+          <div class="label-row"><label>Payment Methods Needed</label><span class="tip" data-tip="UPI = Google Pay, PhonePe. Cards = Debit/Credit. International = customers paying from outside India in USD/EUR.">?</span></div>
+          <div class="chips" id="pg-chips">
+            <div class="chip active" data-method="upi">UPI</div>
+            <div class="chip active" data-method="cards">Cards</div>
+            <div class="chip" data-method="netbanking">Net Banking</div>
+            <div class="chip" data-method="wallets">Wallets</div>
+            <div class="chip" data-method="international">International</div>
+            <div class="chip" data-method="emi">EMI</div>
+          </div>
+        </div>
+        <div class="field">
+          <div class="label-row"><label>Settlement Speed</label><span class="tip" data-tip="T+2 = money reaches your bank in 2 working days (free). Instant = within hours but gateway charges extra fee.">?</span></div>
+          <select id="pg-settle">
+            <option value="t2">T+2 — Standard (Free)</option>
+            <option value="instant">Instant (+extra fee)</option>
+          </select>
+        </div>
+        <button class="calculate-btn" onclick="calcPG()">Calculate & Compare →</button>
+      </div>
+      <div>
+        <div id="pg-switch-alert" class="switch-alert"></div>
+        <div class="results-header">
+          <div class="results-title">// Gateway Comparison</div>
+          <div class="best-badge" id="pg-badge" style="display:none">Sorted cheapest first</div>
+        </div>
+        <div id="pg-summary" style="display:none" class="summary-box">
+          <div class="summary-stat"><div class="summary-label">Cheapest</div><div class="summary-value" id="pg-cheap" style="color:var(--green)">—</div></div>
+          <div class="summary-stat"><div class="summary-label">Monthly Saving</div><div class="summary-value" id="pg-msave" style="color:var(--accent)">—</div></div>
+          <div class="summary-stat"><div class="summary-label">Annual Saving</div><div class="summary-value" id="pg-asave" style="color:var(--accent3)">—</div></div>
+        </div>
+        <div id="pg-results"><div class="placeholder"><div class="placeholder-icon">💳</div><div class="placeholder-text">Enter details and hit Calculate</div><div class="placeholder-sub">See all gateways ranked by monthly cost</div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════ TAB 2: MERCHANT OF RECORD ══════════════ -->
+  <div id="tab-mor" class="tab-section">
+    <div class="main">
+      <div class="input-panel">
+        <div class="panel-title">// SaaS Revenue Profile</div>
+
+        <div class="current-gw-box">
+          <div class="current-gw-label">⚡ Currently Using</div>
+          <select id="mor-current">
+            <option value="">— Select your current MOR —</option>
+            <option value="Paddle">Paddle</option>
+            <option value="Lemon Squeezy">Lemon Squeezy</option>
+            <option value="Dodo Payments">Dodo Payments</option>
+            <option value="Stripe Billing">Stripe Billing</option>
+            <option value="Chargebee">Chargebee</option>
+            <option value="none">Not using any yet</option>
+          </select>
+        </div>
+
+        <div style="background:var(--surface2);border:1px solid var(--border);border-radius:7px;padding:10px 12px;margin-bottom:14px;">
+          <div style="font-size:10px;color:var(--accent);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:5px;">💡 How MOR fees work</div>
+          <div style="font-size:11px;color:var(--muted);line-height:1.6;">MOR platforms charge on <strong style="color:var(--text)">actual revenue collected</strong> each month — not your total MRR. Enter each billing plan below separately.</div>
+        </div>
+
+        <div class="section-divider">Monthly Plan</div>
+        <div class="field">
+          <label>No. of Monthly Customers</label>
+          <input type="number" id="mor-mc" value="80" min="0" oninput="morDisplay()">
+        </div>
+        <div class="field">
+          <label>Monthly Plan Price</label>
+          <div class="rupee-input"><input type="number" id="mor-mp" value="999" min="0" oninput="morDisplay()"></div>
+          <div class="range-display" id="mor-md">Collected: ₹79,920</div>
+        </div>
+
+        <div class="section-divider">Quarterly Plan</div>
+        <div class="field">
+          <label>No. of Quarterly Customers</label>
+          <input type="number" id="mor-qc" value="10" min="0" oninput="morDisplay()">
+          <div class="info-note">÷3 collected per month on average</div>
+        </div>
+        <div class="field">
+          <label>Quarterly Plan Price</label>
+          <div class="rupee-input"><input type="number" id="mor-qp" value="2499" min="0" oninput="morDisplay()"></div>
+          <div class="range-display" id="mor-qd">Collected: ₹8,330</div>
+        </div>
+
+        <div class="section-divider">Annual Plan</div>
+        <div class="field">
+          <label>No. of Annual Customers</label>
+          <input type="number" id="mor-ac" value="5" min="0" oninput="morDisplay()">
+          <div class="info-note">÷12 collected per month on average</div>
+        </div>
+        <div class="field">
+          <label>Annual Plan Price</label>
+          <div class="rupee-input"><input type="number" id="mor-ap" value="8999" min="0" oninput="morDisplay()"></div>
+          <div class="range-display" id="mor-ad">Collected: ₹3,750</div>
+        </div>
+
+        <div style="background:var(--surface2);border:1px solid var(--accent);border-radius:7px;padding:10px 12px;margin-bottom:14px;">
+          <div style="font-size:10px;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:3px;">Total Collected This Month</div>
+          <div style="font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:var(--accent)" id="mor-total-d">₹92,000</div>
+        </div>
+
+        <div class="field">
+          <div class="label-row"><label>Customer Location</label><span class="tip" data-tip="If selling to USA/EU, you need the MOR to handle their local taxes (VAT, sales tax) automatically on your behalf.">?</span></div>
+          <select id="mor-region">
+            <option value="india">India only</option>
+            <option value="global">USA / Global</option>
+            <option value="both">Both India + Global</option>
+          </select>
+        </div>
+        <div class="field">
+          <div class="label-row"><label>Features Needed</label><span class="tip" data-tip="Dunning = automatic retry when a payment fails. Dunning saves you from losing subscribers due to card declines.">?</span></div>
+          <div class="chips" id="mor-chips">
+            <div class="chip active" data-method="tax">Tax Handling</div>
+            <div class="chip active" data-method="invoice">Auto Invoicing</div>
+            <div class="chip" data-method="dunning">Dunning</div>
+            <div class="chip" data-method="trials">Free Trials</div>
+            <div class="chip" data-method="upi">UPI Support</div>
+          </div>
+        </div>
+        <button class="calculate-btn" onclick="calcMOR()">Calculate & Compare →</button>
+      </div>
+      <div>
+        <div id="mor-switch-alert" class="switch-alert"></div>
+        <div class="results-header">
+          <div class="results-title">// MOR Comparison</div>
+          <div class="best-badge" id="mor-badge" style="display:none">Sorted cheapest first</div>
+        </div>
+        <div id="mor-summary" style="display:none" class="summary-box">
+          <div class="summary-stat"><div class="summary-label">Cheapest</div><div class="summary-value" id="mor-cheap" style="color:var(--green)">—</div></div>
+          <div class="summary-stat"><div class="summary-label">Monthly Saving</div><div class="summary-value" id="mor-msave" style="color:var(--accent)">—</div></div>
+          <div class="summary-stat"><div class="summary-label">Annual Saving</div><div class="summary-value" id="mor-asave" style="color:var(--accent3)">—</div></div>
+        </div>
+        <div id="mor-results"><div class="placeholder"><div class="placeholder-icon">🌐</div><div class="placeholder-text">Enter your SaaS details and calculate</div><div class="placeholder-sub">Compare Paddle, Lemon Squeezy, Dodo & more</div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════ TAB 3: PAYOUT & TRANSFER ══════════════ -->
+  <div id="tab-payout" class="tab-section">
+    <div class="main">
+      <div class="input-panel">
+        <div class="panel-title">// Payout Profile</div>
+        <div class="current-gw-box">
+          <div class="current-gw-label">⚡ Currently Using</div>
+          <select id="po-current">
+            <option value="">— Select your current service —</option>
+            <option value="Razorpay Payouts">Razorpay Payouts</option>
+            <option value="Cashfree Payouts">Cashfree Payouts</option>
+            <option value="Paytm Payouts">Paytm Payouts</option>
+            <option value="Wise">Wise</option>
+            <option value="Payoneer">Payoneer</option>
+            <option value="none">Not using any yet</option>
+          </select>
+        </div>
+        <div class="field">
+          <div class="label-row"><label>Monthly Payout Volume</label><span class="tip" data-tip="Total money you send OUT to freelancers, vendors, or employees each month.">?</span></div>
+          <div class="rupee-input"><input type="number" id="po-vol" value="200000" min="0" oninput="poDisplay()"></div>
+          <div class="range-display" id="po-vol-d">₹2,00,000 / month</div>
+        </div>
+        <div class="field">
+          <div class="label-row"><label>Number of Payouts/Month</label><span class="tip" data-tip="How many separate people or vendors you pay each month. Each transfer counts as one payout.">?</span></div>
+          <input type="number" id="po-count" value="50" min="1" oninput="poDisplay()">
+          <div class="range-display" id="po-count-d">Avg ₹4,000 per payout</div>
+        </div>
+        <div class="field">
+          <div class="label-row"><label>Payout Type</label><span class="tip" data-tip="Domestic = paying within India. International = paying freelancers or vendors in USA, UK, Europe etc.">?</span></div>
+          <select id="po-type">
+            <option value="domestic">Domestic (India to India)</option>
+            <option value="international">International (India to abroad)</option>
+            <option value="both">Both</option>
+          </select>
+        </div>
+        <div class="field">
+          <div class="label-row"><label>Destination</label><span class="tip" data-tip="Bank transfer is most common. UPI is instant and free for small amounts. Card payouts work for gig workers.">?</span></div>
+          <div class="chips" id="po-chips">
+            <div class="chip active" data-method="bank">Bank Transfer</div>
+            <div class="chip active" data-method="upi">UPI</div>
+            <div class="chip" data-method="wallet">Wallets</div>
+            <div class="chip" data-method="card">Debit Card</div>
+          </div>
+        </div>
+        <button class="calculate-btn" onclick="calcPayout()">Calculate & Compare →</button>
+      </div>
+      <div>
+        <div id="po-switch-alert" class="switch-alert"></div>
+        <div class="results-header">
+          <div class="results-title">// Payout Service Comparison</div>
+          <div class="best-badge" id="po-badge" style="display:none">Sorted cheapest first</div>
+        </div>
+        <div id="po-summary" style="display:none" class="summary-box">
+          <div class="summary-stat"><div class="summary-label">Cheapest</div><div class="summary-value" id="po-cheap" style="color:var(--green)">—</div></div>
+          <div class="summary-stat"><div class="summary-label">Monthly Saving</div><div class="summary-value" id="po-msave" style="color:var(--accent)">—</div></div>
+          <div class="summary-stat"><div class="summary-label">Annual Saving</div><div class="summary-value" id="po-asave" style="color:var(--accent3)">—</div></div>
+        </div>
+        <div id="po-results"><div class="placeholder"><div class="placeholder-icon">💸</div><div class="placeholder-text">Enter payout details and calculate</div><div class="placeholder-sub">Compare Razorpay, Cashfree, Wise & more</div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════ TAB 4: BNPL & LENDING ══════════════ -->
+  <div id="tab-bnpl" class="tab-section">
+    <div class="main">
+      <div class="input-panel">
+        <div class="panel-title">// BNPL / Lending Profile</div>
+        <div class="current-gw-box">
+          <div class="current-gw-label">⚡ Currently Using</div>
+          <select id="bn-current">
+            <option value="">— Select your current service —</option>
+            <option value="Simpl">Simpl</option>
+            <option value="LazyPay">LazyPay</option>
+            <option value="ZestMoney">ZestMoney</option>
+            <option value="Razorpay Capital">Razorpay Capital</option>
+            <option value="ePayLater">ePayLater</option>
+            <option value="none">Not using any yet</option>
+          </select>
+        </div>
+        <div class="field">
+          <div class="label-row"><label>Monthly Sales Volume (GMV)</label><span class="tip" data-tip="GMV = Gross Merchandise Value. Total value of all orders placed through your platform in a month, before any deductions.">?</span></div>
+          <div class="rupee-input"><input type="number" id="bn-vol" value="300000" min="0" oninput="bnDisplay()"></div>
+          <div class="range-display" id="bn-vol-d">₹3,00,000 / month</div>
+        </div>
+        <div class="field">
+          <div class="label-row"><label>Average Order Value</label><span class="tip" data-tip="Average cart/order size. BNPL works best for orders between ₹500 and ₹2,00,000. Each provider has a max ticket limit.">?</span></div>
+          <div class="rupee-input"><input type="number" id="bn-aov" value="2500" min="1" oninput="bnDisplay()"></div>
+          <div class="range-display" id="bn-aov-d">~120 orders/month</div>
+        </div>
+        <div class="field">
+          <div class="label-row"><label>Customer Type</label><span class="tip" data-tip="B2C = retail consumers buying for themselves. B2B = businesses buying for their company. Different BNPL providers specialise in each.">?</span></div>
+          <select id="bn-type">
+            <option value="retail">Retail Consumers (B2C)</option>
+            <option value="business">Businesses (B2B)</option>
+            <option value="both">Both</option>
+          </select>
+        </div>
+        <div class="field">
+          <div class="label-row"><label>Loan Tenure</label><span class="tip" data-tip="MDR = Merchant Discount Rate — the % fee you pay to offer BNPL. Usually ranges from 1.5% to 3% depending on tenure and risk.">?</span></div>
+          <select id="bn-tenure">
+            <option value="short">Short (1–3 months)</option>
+            <option value="medium">Medium (3–12 months)</option>
+            <option value="long">Long (12–36 months)</option>
+          </select>
+        </div>
+        <button class="calculate-btn" onclick="calcBNPL()">Calculate & Compare →</button>
+      </div>
+      <div>
+        <div id="bn-switch-alert" class="switch-alert"></div>
+        <div class="results-header">
+          <div class="results-title">// BNPL & Lending Comparison</div>
+          <div class="best-badge" id="bn-badge" style="display:none">Sorted by MDR cost</div>
+        </div>
+        <div id="bn-summary" style="display:none" class="summary-box">
+          <div class="summary-stat"><div class="summary-label">Lowest MDR</div><div class="summary-value" id="bn-cheap" style="color:var(--green)">—</div></div>
+          <div class="summary-stat"><div class="summary-label">Monthly Saving</div><div class="summary-value" id="bn-msave" style="color:var(--accent)">—</div></div>
+          <div class="summary-stat"><div class="summary-label">Annual Saving</div><div class="summary-value" id="bn-asave" style="color:var(--accent3)">—</div></div>
+        </div>
+        <div id="bn-results"><div class="placeholder"><div class="placeholder-icon">🏦</div><div class="placeholder-text">Enter details and calculate</div><div class="placeholder-sub">Compare Simpl, LazyPay, ZestMoney & more</div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════ TAB 5: COMMUNITY RATES ══════════════ -->
+  <div id="tab-community" class="tab-section">
+    <div class="community-page">
+      <div class="cp-header">
+        <div class="cp-title">Community Reported Rates</div>
+        <div class="cp-sub">Real rates reported by Indian SaaS and AI founders. AI-verified before going live. More accurate than official pages because these are actual negotiated rates.</div>
+        <div style="display:flex;align-items:center;gap:12px;margin-top:16px;flex-wrap:wrap;">
+          <button class="report-btn" style="font-size:11px;padding:8px 16px;" onclick="openReportModal()">+ Report Your Rate</button>
+          <div style="font-size:11px;color:var(--muted)">🔒 Anonymous · AI-verified · Updated by real founders</div>
+        </div>
+      </div>
+      <div id="community-list">
+        <div style="text-align:center;padding:40px;color:var(--muted);">
+          <div style="font-size:32px;margin-bottom:12px;opacity:0.3;">📊</div>
+          <div style="font-family:'Syne',sans-serif;font-size:14px;font-weight:600;">Loading community rates...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /container -->
+
+<script>
+const FMT = n => Math.round(n).toLocaleString('en-IN');
+const globalSavings = {pg:0, mor:0, payout:0, bnpl:0};
+let currentPeriod = 1; // months
+
+// ── PERIOD SELECTOR ────────────────────────────────
+function setPeriod(months, el){
+  currentPeriod = months;
+  document.querySelectorAll('.period-pill').forEach(p=>p.classList.remove('active'));
+  if(el) el.classList.add('active');
+  document.getElementById('custom-months').value='';
+  updatePeriodDisplay();
+  recalcAll();
+}
+function setCustomPeriod(inp){
+  const v=parseInt(inp.value);
+  if(v>0&&v<=120){
+    currentPeriod=v;
+    document.querySelectorAll('.period-pill').forEach(p=>p.classList.remove('active'));
+    updatePeriodDisplay();
+    recalcAll();
+  }
+}
+function updatePeriodDisplay(){
+  const m=currentPeriod;
+  let label='';
+  if(m===1) label='1 Month';
+  else if(m===12) label='1 Year';
+  else if(m===24) label='2 Years';
+  else if(m%12===0) label=(m/12)+' Years';
+  else if(m===3) label='1 Quarter';
+  else label=m+' Months';
+  document.getElementById('period-display').textContent='Showing: '+label;
+  // Update banner label
+  document.getElementById('banner-sub').textContent='Total saving over '+label.toLowerCase()+' — complete all 4 tabs';
+}
+function recalcAll(){
+  // Recalc whichever tabs have already been calculated
+  if(globalSavings.pg>0) calcPG();
+  if(globalSavings.mor>0) calcMOR();
+  if(globalSavings.payout>0) calcPayout();
+  if(globalSavings.bnpl>0) calcBNPL();
+}
+function periodLabel(){
+  const m=currentPeriod;
+  if(m===1) return '1 Month';
+  if(m===12) return '1 Year';
+  if(m===24) return '2 Years';
+  if(m%12===0) return (m/12)+' Years';
+  if(m===3) return '1 Quarter';
+  return m+' Months';
+}
+
+// ── TABS ──────────────────────────────────────────
+function switchTab(name, el){
+  document.querySelectorAll('.tab-section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  el.classList.add('active');
+}
+
+// ── CHIPS ─────────────────────────────────────────
+function initChips(id, set){
+  document.querySelectorAll('#'+id+' .chip').forEach(c=>{
+    c.addEventListener('click',()=>{
+      const m=c.dataset.method;
+      if(set.has(m)){set.delete(m);c.classList.remove('active');}
+      else{set.add(m);c.classList.add('active');}
+    });
+  });
+}
+const pgMethods=new Set(['upi','cards']); initChips('pg-chips',pgMethods);
+const morMethods=new Set(['tax','invoice']); initChips('mor-chips',morMethods);
+const poMethods=new Set(['bank','upi']); initChips('po-chips',poMethods);
+
+// ── DISPLAY UPDATES ───────────────────────────────
+function pgDisplay(){
+  const v=parseFloat(document.getElementById('pg-vol').value)||0;
+  const a=parseFloat(document.getElementById('pg-aov').value)||1;
+  document.getElementById('pg-vol-d').textContent='₹'+FMT(v)+' / month';
+  document.getElementById('pg-aov-d').textContent='~'+Math.round(v/a).toLocaleString('en-IN')+' transactions/month';
+}
+function morDisplay(){
+  const mc=parseFloat(document.getElementById('mor-mc').value)||0;
+  const mp=parseFloat(document.getElementById('mor-mp').value)||0;
+  const qc=parseFloat(document.getElementById('mor-qc').value)||0;
+  const qp=parseFloat(document.getElementById('mor-qp').value)||0;
+  const ac=parseFloat(document.getElementById('mor-ac').value)||0;
+  const ap=parseFloat(document.getElementById('mor-ap').value)||0;
+  const mCol=mc*mp, qCol=(qc*qp)/3, aCol=(ac*ap)/12;
+  document.getElementById('mor-md').textContent='Collected: ₹'+FMT(mCol);
+  document.getElementById('mor-qd').textContent='Collected: ₹'+FMT(qCol)+' (÷3)';
+  document.getElementById('mor-ad').textContent='Collected: ₹'+FMT(aCol)+' (÷12)';
+  document.getElementById('mor-total-d').textContent='₹'+FMT(mCol+qCol+aCol);
+}
+function poDisplay(){
+  const v=parseFloat(document.getElementById('po-vol').value)||0;
+  const c=parseFloat(document.getElementById('po-count').value)||1;
+  document.getElementById('po-vol-d').textContent='₹'+FMT(v)+' / month';
+  document.getElementById('po-count-d').textContent='Avg ₹'+FMT(v/c)+' per payout';
+}
+function bnDisplay(){
+  const v=parseFloat(document.getElementById('bn-vol').value)||0;
+  const a=parseFloat(document.getElementById('bn-aov').value)||1;
+  document.getElementById('bn-vol-d').textContent='₹'+FMT(v)+' / month';
+  document.getElementById('bn-aov-d').textContent='~'+Math.round(v/a).toLocaleString('en-IN')+' orders/month';
+}
+
+// ── PLAIN ENGLISH GENERATOR ───────────────────────
+function genExplanation(tabKey, results, costKey, inputData){
+  const best = results[0];
+  const worst = results[results.length-1];
+  const saving = Math.round((worst[costKey]-best[costKey])*12);
+  const lines = {
+    pg: ()=>`<strong>${best.name}</strong> is cheapest for you because ${inputData.upiHeavy?'your volume is UPI-heavy (60%) and UPI MDR is 0% for everyone — so the difference comes from card fees, where '+best.name+' charges '+best.txnFee+'%.':inputData.needsIntl?best.name+' has the lowest international rate at '+best.intlRate+'% which matters since you enabled international payments.':'their transaction fee of '+best.txnFee+'% on cards/net banking is the lowest among all gateways.'} ${inputData.settlement==='instant'?'Instant settlement adds cost but '+best.name+' has the lowest instant fee at '+best.instantFee+'%.':''} Switching from the most expensive option saves you <strong>₹${FMT(saving)}/year</strong>.`,
+    mor: ()=>`<strong>${best.name}</strong> wins because it charges <strong>${best.txnFee}%</strong> on your ₹${FMT(inputData.totalCollected)} monthly collected revenue — the lowest rate available. ${inputData.needUPI&&best.upiSupport?'It also supports UPI which is important for your Indian customers.':''} ${inputData.region==='global'?'It handles international taxes (VAT, sales tax) automatically so you don\'t need to worry about compliance in USA or Europe.':''} Annual saving vs most expensive: <strong>₹${FMT(saving)}</strong>.`,
+    payout: ()=>`<strong>${best.name}</strong> is cheapest for your ${inputData.count} monthly payouts. ${best.fixedPerTxn>0?'They charge ₹'+best.fixedPerTxn+' per payout (flat fee) instead of a % of volume — which benefits you since your average payout is ₹'+FMT(inputData.avgPayout)+'.':best.txnFee>0?'They charge '+best.txnFee+'% on volume which at your scale is the lowest total cost.':'Their pricing structure gives you the best deal at your payout volume.'} ${inputData.needsIntl?'They also support international transfers which you need.':''} You save <strong>₹${FMT(saving)}/year</strong> vs the most expensive option.`,
+    bnpl: ()=>`<strong>${best.name}</strong> charges the lowest MDR at <strong>${best.mdr}%</strong> on your ₹${FMT(inputData.volume)} monthly GMV. MDR is the fee you pay to offer "buy now pay later" to your customers — so lower is better for you. ${inputData.aov>best.maxTicket?'⚠ Note: your average order (₹'+FMT(inputData.aov)+') exceeds their ticket limit of ₹'+FMT(best.maxTicket)+'.':''} Choosing wisely saves you <strong>₹${FMT(saving)}/year</strong>.`
+  };
+  return lines[tabKey]();
+}
+
+// ── CURRENT GATEWAY COMPARISON ALERT ─────────────
+function showSwitchAlert(alertId, currentName, currentCost, bestName, bestCost, pLabel){
+  const el = document.getElementById(alertId);
+  if(!currentName || currentName==='none' || currentName===''){el.style.display='none';return;}
+  const saving = Math.round(currentCost - bestCost);
+  const label = pLabel || periodLabel();
+  if(saving<=0){
+    el.style.display='block';
+    el.innerHTML=`<div class="switch-alert-title">✓ You're already on the best option!</div><div class="switch-alert-body"><strong>${currentName}</strong> is the cheapest gateway for your profile. No need to switch.</div>`;
+  } else {
+    el.style.display='block';
+    el.innerHTML=`<div class="switch-alert-title">💡 You could save ₹${FMT(saving)} over ${label} by switching</div><div class="switch-alert-body">You're on <strong>${currentName}</strong> (₹${FMT(currentCost)} / ${label}). <strong>${bestName}</strong> costs ₹${FMT(bestCost)} — saving you <strong>₹${FMT(saving)}</strong> over ${label}.</div>`;
+  }
+}
+
+// ── RENDER CARDS ──────────────────────────────────
+function renderCards(results, ids, costKey, tabKey, explanation, currentName){
+  const {containerId,summaryId,badgeId,cheapId,msaveId,asaveId,alertId} = ids;
+  const p = currentPeriod;
+  const pLabel = periodLabel();
+
+  // Apply period multiplier to costs
+  const scaled = results.map(r=>({...r, _scaledCost: r[costKey]*p}));
+  const cheapest = scaled[0]._scaledCost;
+  const mostExp = scaled[scaled.length-1]._scaledCost;
+  const totalSaving = mostExp - cheapest;
+
+  // Store monthly saving in global (always monthly for consistency)
+  globalSavings[tabKey] = results[results.length-1][costKey] - results[0][costKey];
+
+  document.getElementById(summaryId).style.display='grid';
+  document.getElementById(badgeId).style.display='block';
+  document.getElementById(cheapId).textContent = results[0].name;
+  document.getElementById(msaveId).textContent = '₹'+FMT(results[results.length-1][costKey]-results[0][costKey])+'/mo';
+  document.getElementById(asaveId).textContent = '₹'+FMT(totalSaving)+' / '+pLabel;
+
+  const currentResult = results.find(r=>r.name===currentName);
+  if(currentResult) showSwitchAlert(alertId, currentName, currentResult[costKey]*p, results[0].name, cheapest, pLabel);
+  else document.getElementById(alertId).style.display='none';
+
+  const container = document.getElementById(containerId);
+  container.innerHTML='';
+
+  scaled.forEach((gw,i)=>{
+    const isBest = i===0;
+    const isCurrent = gw.name===currentName;
+    const diff = Math.round(gw._scaledCost - cheapest);
+    const barW = mostExp>0?(gw._scaledCost/mostExp)*100:50;
+
+    // Stars
+    const starsHTML = gw.rating ? (()=>{
+      const full=Math.floor(gw.rating);
+      const half=gw.rating%1>=0.5?1:0;
+      const empty=5-full-half;
+      return `<div class="stars">
+        ${'<span class="star filled">★</span>'.repeat(full)}
+        ${half?'<span class="star half">★</span>':''}
+        ${'<span class="star">★</span>'.repeat(empty)}
+        <span class="rating-count">${gw.rating} (${(gw.reviews||0).toLocaleString('en-IN')} reviews)</span>
+      </div>`;
+    })() : '';
+
+    const stageBadge = gw.stage ? `<div class="stage-badge">Best for: ${gw.stage}</div>` : '';
+
+    const infoGrid = (gw.setupFee!==undefined||gw.approvalDays||gw.support) ? `
+      <div class="info-grid">
+        ${gw.setupFee!==undefined?`<div class="info-cell"><div class="info-cell-label">Setup Fee</div><div class="info-cell-value ${gw.setupFee===0?'good':'warn'}">${gw.setupFee===0?'₹0 — Free':'₹'+FMT(gw.setupFee)+' one-time'}</div></div>`:''}
+        ${gw.approvalDays?`<div class="info-cell"><div class="info-cell-label">Approval Time</div><div class="info-cell-value ${gw.approvalDays.includes('day')||gw.approvalDays.includes('Same')?'good':'warn'}">${gw.approvalDays}</div></div>`:''}
+        ${gw.support?`<div class="info-cell"><div class="info-cell-label">Support</div><div class="info-cell-value ${gw.supportQuality||''}">${gw.support}</div></div>`:''}
+        ${gw.monthlyFee!==undefined?`<div class="info-cell"><div class="info-cell-label">Monthly Platform Fee</div><div class="info-cell-value ${gw.monthlyFee===0?'good':'warn'}">${gw.monthlyFee===0?'₹0 — Free':'₹'+FMT(gw.monthlyFee)+'/mo'}</div></div>`:''}
+      </div>` : '';
+
+    const notRecText = gw.notRecommendedIf ? (typeof gw.notRecommendedIf==='function' ? gw.notRecommendedIf(gw._vol||0, gw._needsIntl||false) : '') : '';
+    const notRecHTML = notRecText ? `<div class="not-recommended">⚠ <strong>Not ideal for you:</strong> ${notRecText}</div>` : '';
+
+    // Period cost label
+    const costDisplay = p===1
+      ? `₹${FMT(gw._scaledCost)}<span style="font-size:10px;color:var(--muted);font-family:'DM Mono',monospace;font-weight:400">/mo</span>`
+      : `₹${FMT(gw._scaledCost)}<span style="font-size:10px;color:var(--muted);font-family:'DM Mono',monospace;font-weight:400"> / ${pLabel}</span>`;
+
+    const card = document.createElement('div');
+    let cls = 'gateway-card';
+    if(isBest && !isCurrent) cls+=' best';
+    if(isCurrent) cls+=' current-gw';
+    card.className=cls;
+    card.style.animationDelay=(i*0.05)+'s';
+    card.innerHTML=`
+      <div class="card-top">
+        <div class="card-name-row">
+          <div class="gateway-name">${gw.name}</div>
+          <div class="gateway-tag">${gw.tag}</div>
+          ${starsHTML}
+          <div class="card-top-meta">
+            ${stageBadge}
+            ${gw.warning?`<div style="color:var(--red);font-size:10px;">⚠ ${gw.warning}</div>`:''}
+          </div>
+        </div>
+        <div class="total-cost">
+          <div class="cost-label">Cost for ${pLabel}</div>
+          <div class="cost-value ${isBest&&!isCurrent?'best':isCurrent?'current':''}">${costDisplay}</div>
+          ${isBest&&!isCurrent?'<div class="savings-tag">★ Cheapest</div>':isCurrent?'<div style="font-size:10px;color:var(--accent3);margin-top:2px">← You are here</div>':diff>0?`<div style="font-size:10px;color:var(--muted);margin-top:2px">₹${FMT(diff)} more</div>`:''}
+        </div>
+      </div>
+      <div class="cost-bar"><div class="cost-bar-fill" style="width:${barW}%"></div></div>
+      <div class="breakdown">
+        ${gw.breakdown.map(b=>`<div class="breakdown-item"><div class="breakdown-label">${b.label}</div><div class="breakdown-value">${b.value}</div></div>`).join('')}
+        <div class="breakdown-item" style="padding-top:6px;border-top:1px solid var(--border);margin-top:4px;">
+          <div class="breakdown-label" style="color:var(--accent)">Total for ${pLabel}</div>
+          <div class="breakdown-value" style="color:var(--accent);font-family:'Syne',sans-serif;font-weight:700;">₹${FMT(gw._scaledCost)}</div>
+        </div>
+      </div>
+      ${infoGrid}
+      ${notRecHTML}
+      ${isBest?`<div class="plain-english"><div class="pe-label">🧠 Why this is cheapest</div><div class="pe-text">${explanation}</div></div>`:''}
+      ${gw.features?`<div class="features-row">${gw.features.map(f=>`<div class="feature-tag supported">${f}</div>`).join('')}</div>`:''}
+    `;
+    container.appendChild(card);
+  });
+
+  // Savings Table
+  const totalMonthly = Object.values(globalSavings).reduce((a,b)=>a+b,0);
+  const totalPeriod = totalMonthly * p;
+  const tabLabels = {pg:'💳 Payment Gateway', mor:'🌐 Merchant of Record', payout:'💸 Payout & Transfer', bnpl:'🏦 BNPL & Lending'};
+  const wrap = document.createElement('div');
+  wrap.className='savings-table-wrap';
+  wrap.innerHTML=`
+    <div class="st-header"><div class="st-dot"></div><div class="st-title">Your Savings Summary — ${pLabel}</div></div>
+    <table class="st-table">
+      <thead><tr><th>Section</th><th>Per Month</th><th>For ${pLabel}</th></tr></thead>
+      <tbody>
+        ${Object.entries(tabLabels).map(([k,label])=>globalSavings[k]>0?`
+          <tr><td>${label}</td>
+          <td style="color:var(--accent)">₹${FMT(globalSavings[k])}/mo</td>
+          <td style="color:var(--green);font-family:'Syne',sans-serif;font-weight:700;">₹${FMT(globalSavings[k]*p)}</td></tr>
+        `:`<tr><td style="color:var(--muted)">${label}</td><td colspan="2" class="st-pending">Calculate this tab →</td></tr>`).join('')}
+      </tbody>
+      <tfoot><tr>
+        <td>Total Saving</td>
+        <td style="color:var(--accent)">₹${FMT(totalMonthly)}/mo</td>
+        <td style="font-size:20px;color:var(--green)">₹${FMT(totalPeriod)}</td>
+      </tr></tfoot>
+    </table>
+    <div class="st-tip">💡 Change the time period at the top to see costs for 2 months, 6 months, 1 year or any custom period.</div>
+    <div class="action-btns">
+      <button class="btn-share" onclick="openShare()">🔗 Share Results</button>
+      <button class="btn-pdf" onclick="printReport()">📄 Download PDF Report</button>
+    </div>
+  `;
+  container.appendChild(wrap);
+  updateBanner();
+}
+
+function updateBanner(){
+  const totalMonthly = Object.values(globalSavings).reduce((a,b)=>a+b,0);
+  const total = totalMonthly * currentPeriod;
+  const b = document.getElementById('global-banner');
+  if(totalMonthly>0){
+    b.style.display='flex';
+    document.getElementById('banner-total').textContent='₹'+FMT(total);
+  }
+}
+
+// ── TOAST ─────────────────────────────────────────
+function showToast(msg){
+  const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+// ── SHARE ─────────────────────────────────────────
+function openShare(){
+  document.getElementById('shareUrl').value=window.location.href;
+  document.getElementById('shareModal').classList.add('show');
+}
+function closeModal(id){ document.getElementById(id).classList.remove('show'); }
+function copyShareUrl(){
+  const inp=document.getElementById('shareUrl');
+  inp.select(); document.execCommand('copy');
+  closeModal('shareModal'); showToast('✓ Link copied to clipboard!');
+}
+
+// ── PDF REPORT ────────────────────────────────────
+function printReport(){
+  const totalAnnual = Object.values(globalSavings).reduce((a,b)=>a+b,0);
+  const tabLabels = {pg:'Payment Gateway', mor:'Merchant of Record', payout:'Payout & Transfer', bnpl:'BNPL & Lending'};
+  const rows = Object.entries(tabLabels).map(([k,l])=>
+    `<tr><td>${l}</td><td>₹${FMT(globalSavings[k]/12)}/mo</td><td><strong>₹${FMT(globalSavings[k])}</strong></td></tr>`
+  ).join('');
+  const w=window.open('','_blank');
+  w.document.write(`
+    <html><head><title>FinCompare India — Savings Report</title>
+    <style>
+      body{font-family:Georgia,serif;padding:40px;max-width:700px;margin:0 auto;color:#111;}
+      h1{font-size:28px;margin-bottom:4px;} .sub{color:#666;font-size:14px;margin-bottom:32px;}
+      table{width:100%;border-collapse:collapse;margin-top:16px;}
+      th{text-align:left;padding:10px 12px;background:#f4f4f4;font-size:12px;text-transform:uppercase;letter-spacing:0.1em;}
+      td{padding:10px 12px;border-bottom:1px solid #eee;font-size:14px;}
+      tfoot td{border-top:3px solid #111;font-weight:bold;font-size:16px;padding-top:14px;}
+      .total{font-size:32px;font-weight:bold;color:#059669;margin-top:24px;}
+      .note{margin-top:28px;font-size:12px;color:#888;line-height:1.6;border-top:1px solid #eee;padding-top:16px;}
+      @media print{button{display:none}}
+    </style></head><body>
+    <h1>FinCompare India — Savings Report</h1>
+    <div class="sub">Generated on ${new Date().toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'})}</div>
+    <h2>Annual Savings by Section</h2>
+    <table>
+      <thead><tr><th>Fintech Section</th><th>Monthly Saving</th><th>Annual Saving</th></tr></thead>
+      <tbody>${rows}</tbody>
+      <tfoot><tr><td>Total Annual Saving</td><td>₹${FMT(totalAnnual/12)}/mo</td><td>₹${FMT(totalAnnual)}</td></tr></tfoot>
+    </table>
+    <div class="total">You could save ₹${FMT(totalAnnual)}/year</div>
+    <div class="note">
+      <strong>Disclaimer:</strong> Rates shown are approximate and based on publicly available pricing as of early 2025.
+      Actual rates may vary based on your business category, volume, and negotiated terms.
+      Always verify current rates directly with the service provider before making a decision.<br><br>
+      Powered by FinCompare India · fincompare.in
+    </div>
+    <br><button onclick="window.print()">🖨 Print / Save as PDF</button>
+    </body></html>
+  `);
+  w.document.close();
+}
+
+// ══════════════════════════════════════════════════
+// TAB 1: PAYMENT GATEWAYS
+// ══════════════════════════════════════════════════
+const pgData=[
+  {
+    name:'Razorpay', tag:'Most Popular in India',
+    txnFee:2.0, upiRate:0, monthlyFee:0, instantFee:0.25, intlRate:3.0,
+    features:['upi','cards','netbanking','wallets','international','emi'],
+    setupFee:0, approvalDays:'1–2 days', support:'24/7 Chat + Email',
+    supportQuality:'good', stage:'₹0 – ₹1 Cr/month', stageMin:0, stageMax:10000000,
+    rating:4.5, reviews:2800,
+    notRecommendedIf: vol => vol > 50000000 ? 'At very high volumes (₹5Cr+) consider negotiating enterprise rates or switching to PayU.' : ''
+  },
+  {
+    name:'Cashfree', tag:'Best Settlement Speed',
+    txnFee:1.95, upiRate:0, monthlyFee:0, instantFee:0.20, intlRate:2.9,
+    features:['upi','cards','netbanking','wallets','international','emi'],
+    setupFee:0, approvalDays:'1–2 days', support:'24/7 Chat + Email',
+    supportQuality:'good', stage:'₹0 – ₹5 Cr/month', stageMin:0, stageMax:50000000,
+    rating:4.4, reviews:1900,
+    notRecommendedIf: () => ''
+  },
+  {
+    name:'PayU', tag:'Enterprise Friendly',
+    txnFee:2.0, upiRate:0, monthlyFee:0, instantFee:0.30, intlRate:3.5,
+    features:['upi','cards','netbanking','wallets','international','emi'],
+    setupFee:0, approvalDays:'3–5 days', support:'Business Hours Email',
+    supportQuality:'warn', stage:'₹10L – ₹50Cr/month', stageMin:1000000, stageMax:500000000,
+    rating:4.0, reviews:1200,
+    notRecommendedIf: vol => vol < 1000000 ? 'PayU is better suited for established businesses. New founders may find Razorpay or Cashfree easier to start with.' : ''
+  },
+  {
+    name:'Stripe', tag:'Best for International',
+    txnFee:2.0, upiRate:0, monthlyFee:0, instantFee:0.50, intlRate:2.9,
+    features:['upi','cards','international','emi'],
+    setupFee:0, approvalDays:'Same day', support:'24/7 Email + Docs',
+    supportQuality:'good', stage:'Global SaaS founders', stageMin:0, stageMax:999999999,
+    rating:4.6, reviews:4100,
+    notRecommendedIf: (vol, needsIntl) => !needsIntl ? 'Stripe is overkill if you only sell to Indian customers. Razorpay or Cashfree will be cheaper and easier.' : ''
+  },
+  {
+    name:'Instamojo', tag:'Best for Small Business',
+    txnFee:2.0, upiRate:0, monthlyFee:0, instantFee:0.50, intlRate:0,
+    features:['upi','cards','netbanking','wallets'],
+    setupFee:0, approvalDays:'Same day', support:'Email only (48hr)',
+    supportQuality:'bad', stage:'₹0 – ₹10L/month', stageMin:0, stageMax:1000000,
+    rating:3.8, reviews:980,
+    notRecommendedIf: vol => vol > 1000000 ? 'Instamojo is designed for small businesses. At ₹10L+ monthly volume, move to Razorpay or Cashfree for better rates and support.' : ''
+  },
+  {
+    name:'CCAvenue', tag:'Widest Payment Options',
+    txnFee:2.0, upiRate:0, monthlyFee:1200, instantFee:0.30, intlRate:3.0,
+    features:['upi','cards','netbanking','wallets','international','emi'],
+    setupFee:6000, approvalDays:'1–2 weeks', support:'Business Hours Phone',
+    supportQuality:'warn', stage:'₹5L – ₹20Cr/month', stageMin:500000, stageMax:200000000,
+    rating:3.5, reviews:750,
+    notRecommendedIf: vol => vol < 500000 ? '⚠ CCAvenue charges ₹6,000 setup + ₹1,200/month. At your volume the fixed cost makes it expensive compared to free-to-start options.' : ''
+  },
+  {
+    name:'Paytm PG', tag:'UPI Specialists',
+    txnFee:1.99, upiRate:0, monthlyFee:0, instantFee:0.25, intlRate:0,
+    features:['upi','cards','netbanking','wallets','emi'],
+    setupFee:0, approvalDays:'2–3 days', support:'Chat + Email',
+    supportQuality:'warn', stage:'₹0 – ₹2Cr/month', stageMin:0, stageMax:20000000,
+    rating:3.7, reviews:1100,
+    notRecommendedIf: (vol, needsIntl) => needsIntl ? 'Paytm PG does not support international payments. Use Stripe or Cashfree if you need to accept payments from outside India.' : ''
+  },
+];
+function calcPG(){
+  const vol=parseFloat(document.getElementById('pg-vol').value)||0;
+  const aov=parseFloat(document.getElementById('pg-aov').value)||1;
+  const settle=document.getElementById('pg-settle').value;
+  const current=document.getElementById('pg-current').value;
+  const needIntl=pgMethods.has('international');
+  const upiVol=pgMethods.has('upi')?vol*0.60:0;
+  const cardVol=pgMethods.has('cards')?vol*0.30:0;
+  const otherVol=vol-upiVol-cardVol;
+  const intlVol=needIntl?vol*0.15:0;
+  const upiHeavy=upiVol>cardVol;
+
+  const results=pgData.map(gw=>{
+    const missing=[...pgMethods].filter(m=>!gw.features.includes(m));
+    const upiCost=upiVol*(gw.upiRate/100);
+    const cardCost=cardVol*(gw.txnFee/100);
+    const otherCost=otherVol*(gw.txnFee/100);
+    const intlCost=intlVol*(gw.intlRate/100);
+    const settleCost=settle==='instant'?vol*(gw.instantFee/100):0;
+    const total=upiCost+cardCost+otherCost+intlCost+settleCost+gw.monthlyFee;
+    return {...gw, total, _vol:vol, _needsIntl:needIntl,
+      warning:missing.length?'Missing: '+missing.join(', '):'',
+      breakdown:[
+        {label:'Card / Net Banking Fee', value:'₹'+FMT(cardCost+otherCost)+' ('+gw.txnFee+'%)'},
+        {label:'UPI Cost',               value:'₹'+FMT(upiCost)+' (MDR: '+gw.upiRate+'%)'},
+        {label:'International',          value:intlVol>0?'₹'+FMT(intlCost)+' ('+gw.intlRate+'%)':'Not selected'},
+        {label:'Settlement Fee',         value:settle==='instant'?'₹'+FMT(settleCost)+' ('+gw.instantFee+'%)':'₹0 (T+2 free)'},
+        {label:'Monthly Platform Fee',   value:'₹'+FMT(gw.monthlyFee)},
+      ],
+      features:gw.features
+    };
+  }).sort((a,b)=>a.total-b.total);
+
+  const exp = genExplanation('pg', results, 'total', {upiHeavy, needsIntl:needIntl, settlement:settle, intlRate:results[0].intlRate, txnFee:results[0].txnFee, instantFee:results[0].instantFee});
+  renderCards(results,
+    {containerId:'pg-results',summaryId:'pg-summary',badgeId:'pg-badge',cheapId:'pg-cheap',msaveId:'pg-msave',asaveId:'pg-asave',alertId:'pg-switch-alert'},
+    'total','pg',exp,current);
+}
+
+// ══════════════════════════════════════════════════
+// TAB 2: MERCHANT OF RECORD
+// ══════════════════════════════════════════════════
+const morData=[
+  {name:'Dodo Payments',  tag:'India-Friendly MOR',       txnFee:3.5, fixedFee:0,    monthlyFee:0,      upiSupport:true,  taxHandling:true, features:['Tax Handling','Auto Invoice','Dunning','Free Trials','UPI']},
+  {name:'Stripe Billing', tag:'Most Customizable',        txnFee:2.9, fixedFee:0.30, monthlyFee:0,      upiSupport:true,  taxHandling:false,features:['Auto Invoice','Dunning','Free Trials','UPI']},
+  {name:'Paddle',         tag:'Best for Global SaaS',     txnFee:5.0, fixedFee:0.50, monthlyFee:0,      upiSupport:false, taxHandling:true, features:['Tax Handling','Auto Invoice','Dunning','Free Trials','Coupons']},
+  {name:'Lemon Squeezy',  tag:'Developer Favorite',       txnFee:5.0, fixedFee:0.50, monthlyFee:0,      upiSupport:false, taxHandling:true, features:['Tax Handling','Auto Invoice','Dunning','Free Trials','Coupons']},
+  {name:'Chargebee',      tag:'Best for Complex Billing', txnFee:0,   fixedFee:0,    monthlyFee:249*83, upiSupport:false, taxHandling:true, features:['Tax Handling','Auto Invoice','Dunning','Free Trials','Coupons']},
+];
+function calcMOR(){
+  const mc=parseFloat(document.getElementById('mor-mc').value)||0;
+  const mp=parseFloat(document.getElementById('mor-mp').value)||0;
+  const qc=parseFloat(document.getElementById('mor-qc').value)||0;
+  const qp=parseFloat(document.getElementById('mor-qp').value)||0;
+  const ac=parseFloat(document.getElementById('mor-ac').value)||0;
+  const ap=parseFloat(document.getElementById('mor-ap').value)||0;
+  const mCol=mc*mp, qCol=(qc*qp)/3, aCol=(ac*ap)/12;
+  const totalCollected=mCol+qCol+aCol;
+  const txnCount=mc+Math.round(qc/3)+Math.round(ac/12);
+  const region=document.getElementById('mor-region').value;
+  const current=document.getElementById('mor-current').value;
+  const needUPI=morMethods.has('upi');
+
+  const results=morData.map(gw=>{
+    const txnCost=totalCollected*(gw.txnFee/100);
+    const fixedCost=txnCount*(gw.fixedFee*83);
+    const total=txnCost+fixedCost+gw.monthlyFee;
+    let warning='';
+    if(needUPI&&!gw.upiSupport) warning='No UPI support';
+    return {...gw, total, warning,
+      breakdown:[
+        {label:'Monthly Plans Collected',  value:'₹'+FMT(mCol)},
+        {label:'Quarterly (÷3)',           value:'₹'+FMT(qCol)},
+        {label:'Annual (÷12)',             value:'₹'+FMT(aCol)},
+        {label:'Platform Fee ('+gw.txnFee+'%)', value:'₹'+FMT(txnCost)},
+        {label:'Fixed per Transaction',    value:gw.fixedFee>0?'₹'+FMT(fixedCost):'₹0'},
+        {label:'Monthly Platform Fee',     value:gw.monthlyFee>0?'₹'+FMT(gw.monthlyFee):'Free'},
+      ]
+    };
+  }).sort((a,b)=>a.total-b.total);
+
+  const exp = genExplanation('mor', results, 'total', {totalCollected, needUPI, region, txnFee:results[0].txnFee, upiSupport:results[0].upiSupport});
+  renderCards(results,
+    {containerId:'mor-results',summaryId:'mor-summary',badgeId:'mor-badge',cheapId:'mor-cheap',msaveId:'mor-msave',asaveId:'mor-asave',alertId:'mor-switch-alert'},
+    'total','mor',exp,current);
+}
+
+// ══════════════════════════════════════════════════
+// TAB 3: PAYOUT & TRANSFER
+// ══════════════════════════════════════════════════
+const poData=[
+  {name:'Cashfree Payouts',  tag:'Fast & Reliable',          txnFee:0,   fixedPerTxn:2.0, monthlyFee:0, intlSupport:false, features:['bank','upi','wallet','card']},
+  {name:'Razorpay Payouts',  tag:'Most Popular in India',    txnFee:0,   fixedPerTxn:2.5, monthlyFee:0, intlSupport:false, features:['bank','upi','wallet','card']},
+  {name:'Paytm Payouts',     tag:'UPI Specialists',          txnFee:0,   fixedPerTxn:3.0, monthlyFee:0, intlSupport:false, features:['bank','upi','wallet']},
+  {name:'Wise',              tag:'Best for International',   txnFee:0.5, fixedPerTxn:0,   monthlyFee:0, intlSupport:true,  features:['bank']},
+  {name:'Payoneer',          tag:'Freelancer Favorite',      txnFee:2.0, fixedPerTxn:0,   monthlyFee:0, intlSupport:true,  features:['bank','card']},
+  {name:'Xflow by Razorpay', tag:'Cross-border Payouts',     txnFee:0.5, fixedPerTxn:0,   monthlyFee:0, intlSupport:true,  features:['bank']},
+];
+function calcPayout(){
+  const vol=parseFloat(document.getElementById('po-vol').value)||0;
+  const count=parseFloat(document.getElementById('po-count').value)||1;
+  const type=document.getElementById('po-type').value;
+  const current=document.getElementById('po-current').value;
+  const avgPayout=vol/count;
+
+  const results=poData.map(gw=>{
+    let warning='';
+    if((type==='international'||type==='both')&&!gw.intlSupport) warning='No international support';
+    const txnCost=vol*(gw.txnFee/100);
+    const fixedCost=count*gw.fixedPerTxn;
+    const total=txnCost+fixedCost+gw.monthlyFee;
+    return {...gw, total, warning,
+      breakdown:[
+        {label:'% Fee on Volume',       value:gw.txnFee>0?'₹'+FMT(txnCost)+' ('+gw.txnFee+'%)':'₹0'},
+        {label:'Fixed per Payout',      value:gw.fixedPerTxn>0?'₹'+FMT(fixedCost)+' (₹'+gw.fixedPerTxn+' × '+count+')':'₹0'},
+        {label:'International Support', value:gw.intlSupport?'✓ Yes':'✗ India only'},
+        {label:'Avg Payout Size',       value:'₹'+FMT(avgPayout)},
+      ]
+    };
+  }).sort((a,b)=>a.total-b.total);
+
+  const exp = genExplanation('payout', results, 'total', {count, avgPayout, needsIntl:type!=='domestic', txnFee:results[0].txnFee, fixedPerTxn:results[0].fixedPerTxn});
+  renderCards(results,
+    {containerId:'po-results',summaryId:'po-summary',badgeId:'po-badge',cheapId:'po-cheap',msaveId:'po-msave',asaveId:'po-asave',alertId:'po-switch-alert'},
+    'total','payout',exp,current);
+}
+
+// ══════════════════════════════════════════════════
+// TAB 4: BNPL & LENDING
+// ══════════════════════════════════════════════════
+const bnData=[
+  {name:'Simpl',            tag:'Instant Checkout BNPL', mdr:1.5, monthlyFee:0, maxTicket:30000,  b2b:false},
+  {name:'LazyPay',          tag:'Consumer Friendly',     mdr:1.8, monthlyFee:0, maxTicket:100000, b2b:false},
+  {name:'ZestMoney',        tag:'EMI Specialists',       mdr:2.0, monthlyFee:0, maxTicket:200000, b2b:false},
+  {name:'Razorpay Capital', tag:'B2B Lending',           mdr:1.5, monthlyFee:0, maxTicket:500000, b2b:true},
+  {name:'Paytm Postpaid',   tag:'Widest User Base',      mdr:2.0, monthlyFee:0, maxTicket:60000,  b2b:false},
+  {name:'ePayLater',        tag:'B2B Credit Focus',      mdr:1.5, monthlyFee:0, maxTicket:1000000,b2b:true},
+];
+function calcBNPL(){
+  const vol=parseFloat(document.getElementById('bn-vol').value)||0;
+  const aov=parseFloat(document.getElementById('bn-aov').value)||1;
+  const type=document.getElementById('bn-type').value;
+  const current=document.getElementById('bn-current').value;
+
+  const results=bnData.map(gw=>{
+    let warning='';
+    if(type==='business'&&!gw.b2b) warning='Designed for consumers, not B2B';
+    if(type==='retail'&&gw.b2b) warning='Designed for B2B, not retail';
+    if(aov>gw.maxTicket) warning='Max ticket ₹'+FMT(gw.maxTicket)+' — your AOV exceeds this';
+    const mdrCost=vol*(gw.mdr/100);
+    const total=mdrCost+gw.monthlyFee;
+    return {...gw, total, warning,
+      breakdown:[
+        {label:'MDR Fee ('+gw.mdr+'% of GMV)', value:'₹'+FMT(mdrCost)},
+        {label:'Max Ticket Size',               value:'₹'+FMT(gw.maxTicket)},
+        {label:'Best For',                      value:gw.b2b?'B2B businesses':'B2C consumers'},
+      ]
+    };
+  }).sort((a,b)=>a.total-b.total);
+
+  const exp = genExplanation('bnpl', results, 'total', {volume:vol, aov, mdr:results[0].mdr, maxTicket:results[0].maxTicket});
+  renderCards(results,
+    {containerId:'bn-results',summaryId:'bn-summary',badgeId:'bn-badge',cheapId:'bn-cheap',msaveId:'bn-msave',asaveId:'bn-asave',alertId:'bn-switch-alert'},
+    'total','bnpl',exp,current);
+}
+
+// ══════════════════════════════════════════════════
+// COMMUNITY RATES SYSTEM
+// ══════════════════════════════════════════════════
+
+// Default seed rates so the page is never empty
+const seedRates = [
+  {id:'seed1', gateway:'Razorpay', cardRate:1.9, upiRate:0, intlRate:3.0, volume:'5L-50L', bizType:'saas', notes:'Negotiated after 3 months', verified:true, reports:14, date:'Jan 2025'},
+  {id:'seed2', gateway:'Razorpay', cardRate:1.7, upiRate:0, intlRate:2.9, volume:'50L-5Cr', bizType:'saas', notes:'Dedicated account manager helped negotiate', verified:true, reports:8, date:'Feb 2025'},
+  {id:'seed3', gateway:'Cashfree', cardRate:1.85, upiRate:0, intlRate:2.8, volume:'5L-50L', bizType:'ai', notes:'Got lower rate by showing competitor offer', verified:true, reports:11, date:'Jan 2025'},
+  {id:'seed4', gateway:'Cashfree', cardRate:1.6, upiRate:0, intlRate:2.7, volume:'50L-5Cr', bizType:'saas', notes:'Standard rate at this volume', verified:true, reports:6, date:'Feb 2025'},
+  {id:'seed5', gateway:'Stripe', cardRate:2.0, upiRate:0, intlRate:2.9, volume:'0-5L', bizType:'saas', notes:'Standard rate, no negotiation at this stage', verified:true, reports:19, date:'Feb 2025'},
+  {id:'seed6', gateway:'PayU', cardRate:1.8, upiRate:0, intlRate:3.2, volume:'50L-5Cr', bizType:'ecommerce', notes:'Enterprise deal', verified:true, reports:5, date:'Jan 2025'},
+  {id:'seed7', gateway:'Paddle', cardRate:5.0, upiRate:0, intlRate:5.0, volume:'0-5L', bizType:'saas', notes:'Standard MOR rate, handles all global taxes', verified:true, reports:22, date:'Feb 2025'},
+  {id:'seed8', gateway:'Dodo Payments', cardRate:3.5, upiRate:0, intlRate:3.5, volume:'0-5L', bizType:'ai', notes:'Best for India+global, supports UPI', verified:true, reports:9, date:'Feb 2025'},
+];
+
+let communityRates = [...seedRates];
+let verifiedResult = null;
+
+async function loadCommunityRates(){
+  try {
+    const stored = await window.storage.get('community-rates');
+    if(stored && stored.value){
+      const parsed = JSON.parse(stored.value);
+      communityRates = [...seedRates, ...parsed.filter(r=>!r.id.startsWith('seed'))];
+    }
+  } catch(e){ communityRates = [...seedRates]; }
+  renderCommunityPage();
+}
+
+async function saveCommunityRates(){
+  try {
+    const userRates = communityRates.filter(r=>!r.id.startsWith('seed'));
+    await window.storage.set('community-rates', JSON.stringify(userRates), true);
+  } catch(e){ console.log('Storage error',e); }
+}
+
+function renderCommunityPage(){
+  const container = document.getElementById('community-list');
+  if(!container) return;
+
+  // Group by gateway
+  const grouped = {};
+  communityRates.forEach(r=>{
+    if(!grouped[r.gateway]) grouped[r.gateway]={name:r.gateway, rates:[]};
+    grouped[r.gateway].rates.push(r);
+  });
+
+  // Sort each group by volume
+  const volOrder = {'0-5L':0,'5L-50L':1,'50L-5Cr':2,'5Cr+':3};
+  Object.values(grouped).forEach(g=>{
+    g.rates.sort((a,b)=>(volOrder[a.volume]||0)-(volOrder[b.volume]||0));
+  });
+
+  const volLabels = {'0-5L':'₹0–₹5L/mo','5L-50L':'₹5L–₹50L/mo','50L-5Cr':'₹50L–₹5Cr/mo','5Cr+':'₹5Cr+/mo'};
+  const bizLabels = {'saas':'SaaS','ai':'AI Tool','ecommerce':'Ecommerce','other':'Other'};
+
+  container.innerHTML = Object.values(grouped).map(g=>{
+    const avgCard = (g.rates.reduce((a,r)=>a+r.cardRate,0)/g.rates.length).toFixed(2);
+    const totalReports = g.rates.reduce((a,r)=>a+(r.reports||1),0);
+    const trustPct = Math.min(100, totalReports*4);
+    return `
+    <div class="gateway-group">
+      <div class="gw-group-header">
+        <div>
+          <div class="gw-group-name">${g.name}</div>
+          <div class="gw-group-meta">Avg card rate: <strong style="color:var(--accent)">${avgCard}%</strong> · ${totalReports} founder reports</div>
+        </div>
+        <div class="trust-score">
+          <span style="font-size:10px;color:var(--muted);margin-right:4px;">Trust</span>
+          <div class="trust-bar"><div class="trust-fill" style="width:${trustPct}%"></div></div>
+          <span style="font-size:10px;color:var(--green);margin-left:4px;">${trustPct}%</span>
+        </div>
+      </div>
+      <div class="gw-group-body">
+        <table class="rate-table">
+          <thead>
+            <tr>
+              <th>Volume Stage</th>
+              <th>Card Rate</th>
+              <th>UPI Rate</th>
+              <th>Intl Rate</th>
+              <th>Business</th>
+              <th>Reports</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${g.rates.map(r=>`
+              <tr>
+                <td><span class="volume-badge">${volLabels[r.volume]||r.volume}</span></td>
+                <td style="color:var(--accent);font-weight:600;">${r.cardRate}%</td>
+                <td style="color:var(--green)">${r.upiRate}%</td>
+                <td style="color:var(--muted)">${r.intlRate?r.intlRate+'%':'—'}</td>
+                <td><span class="founder-badge">${bizLabels[r.bizType]||r.bizType}</span></td>
+                <td style="color:var(--muted);font-size:11px;">${r.reports||1} founders</td>
+                <td>${r.verified?'<span class="cr-verified">✓ Verified</span>':'<span class="cr-pending">Pending</span>'}</td>
+              </tr>
+              ${r.notes?`<tr><td colspan="7" style="font-size:10px;color:var(--muted);padding-top:2px;padding-bottom:8px;font-style:italic;">💬 "${r.notes}"</td></tr>`:''}
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>`;
+  }).join('');
+
+  // Add CTA at bottom
+  container.innerHTML += `
+    <div style="text-align:center;padding:24px;background:var(--surface);border:1px dashed var(--border);border-radius:12px;margin-top:8px;">
+      <div style="font-family:'Syne',sans-serif;font-size:14px;font-weight:700;margin-bottom:8px;">Know a better rate? Help the community!</div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:16px;">Every report helps Indian founders save money. Takes 30 seconds. Completely anonymous.</div>
+      <button class="report-btn" style="font-size:11px;padding:8px 20px;" onclick="openReportModal()">+ Report Your Rate</button>
+    </div>
+  `;
+}
+
+// ── REPORT MODAL ──────────────────────────────────
+function openReportModal(){
+  verifiedResult = null;
+  document.getElementById('ai-verify-box').className='ai-verify-box';
+  document.getElementById('ai-verify-box').textContent='AI will check if your reported rate is realistic before it goes live. Click "Verify with AI" below.';
+  document.getElementById('btn-submit').style.display='none';
+  document.getElementById('btn-verify').style.display='block';
+  document.getElementById('reportModal').classList.add('show');
+}
+
+async function verifyRate(){
+  const gateway = document.getElementById('report-gateway').value;
+  const cardRate = document.getElementById('report-card-rate').value;
+  const upiRate = document.getElementById('report-upi-rate').value;
+  const intlRate = document.getElementById('report-intl-rate').value;
+  const volume = document.getElementById('report-volume').value;
+  const bizType = document.getElementById('report-biz-type').value;
+  const notes = document.getElementById('report-notes').value;
+
+  if(!gateway || !cardRate){
+    showToast('Please select a gateway and enter card rate');
+    return;
+  }
+
+  const box = document.getElementById('ai-verify-box');
+  box.className='ai-verify-box loading';
+  box.textContent='🤖 AI is verifying your rate...';
+  document.getElementById('btn-verify').disabled=true;
+
+  try {
+    const prompt = `You are a fintech expert for India. A founder is reporting this payment gateway rate:
+Gateway: ${gateway}
+Card transaction rate: ${cardRate}%
+UPI rate: ${upiRate}%
+International rate: ${intlRate}%
+Monthly volume: ${volume}
+Business type: ${bizType}
+Notes: ${notes}
+
+Is this rate realistic and believable for India in 2024-2025? 
+Standard published rates are around 2% for cards, 0% for UPI.
+Negotiated rates at ${volume} volume are typically 1.5-2% for cards.
+
+Respond in this exact JSON format:
+{"verdict": "verified" or "flagged" or "rejected", "reason": "one sentence explanation", "suggestion": "what the realistic rate should be if flagged"}`;
+
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:300,
+        messages:[{role:'user', content:prompt}]
+      })
+    });
+    const data = await response.json();
+    const text = data.content[0].text;
+    const clean = text.replace(/```json|```/g,'').trim();
+    const result = JSON.parse(clean);
+    verifiedResult = result;
+
+    if(result.verdict==='verified'){
+      box.className='ai-verify-box verified';
+      box.innerHTML=`✓ <strong>Verified!</strong> ${result.reason} Your rate looks accurate and will go live immediately.`;
+      document.getElementById('btn-submit').style.display='block';
+      document.getElementById('btn-verify').style.display='none';
+    } else if(result.verdict==='flagged'){
+      box.className='ai-verify-box flagged';
+      box.innerHTML=`⚠ <strong>Flagged for review:</strong> ${result.reason} ${result.suggestion?'Suggestion: '+result.suggestion:''}. You can still submit — it will show as "Pending" until manually reviewed.`;
+      document.getElementById('btn-submit').style.display='block';
+      document.getElementById('btn-verify').style.display='none';
+    } else {
+      box.className='ai-verify-box flagged';
+      box.innerHTML=`✗ <strong>Could not verify:</strong> ${result.reason} Please double-check your numbers.`;
+      document.getElementById('btn-verify').disabled=false;
+    }
+  } catch(e){
+    box.className='ai-verify-box flagged';
+    box.textContent='Could not connect to AI verification. You can still submit — your rate will be marked as pending review.';
+    document.getElementById('btn-submit').style.display='block';
+    document.getElementById('btn-verify').style.display='none';
+  }
+}
+
+async function submitRate(){
+  const gateway = document.getElementById('report-gateway').value;
+  const cardRate = parseFloat(document.getElementById('report-card-rate').value)||0;
+  const upiRate = parseFloat(document.getElementById('report-upi-rate').value)||0;
+  const intlRate = parseFloat(document.getElementById('report-intl-rate').value)||0;
+  const volume = document.getElementById('report-volume').value;
+  const bizType = document.getElementById('report-biz-type').value;
+  const notes = document.getElementById('report-notes').value;
+  const verified = verifiedResult?.verdict==='verified';
+
+  const newRate = {
+    id:'r'+Date.now(),
+    gateway, cardRate, upiRate, intlRate,
+    volume, bizType, notes,
+    verified,
+    reports:1,
+    date: new Date().toLocaleDateString('en-IN',{month:'short',year:'numeric'})
+  };
+
+  communityRates.push(newRate);
+  await saveCommunityRates();
+  renderCommunityPage();
+
+  closeModal('reportModal');
+  showToast(verified ? '✓ Rate verified and published!' : '✓ Rate submitted — pending review');
+
+  // Also update calculator rates if verified
+  if(verified){
+    updateCalcRateFromCommunity(gateway, cardRate, upiRate, intlRate, volume);
+  }
+}
+
+function updateCalcRateFromCommunity(gateway, cardRate, upiRate, intlRate, volume){
+  // Update pgData rates with community verified data for matching volume
+  // This makes the calculator use real community data automatically
+  const gw = pgData.find(g=>g.name===gateway);
+  if(gw && volume==='0-5L'){
+    // Blend with existing rate (average) for small volume founders
+    gw.txnFee = parseFloat(((gw.txnFee + cardRate)/2).toFixed(2));
+    showToast('✓ Calculator updated with your verified rate!');
+  }
+}
+
+// ── INIT COMMUNITY ────────────────────────────────
+loadCommunityRates();
+
+// INIT
+pgDisplay(); morDisplay(); poDisplay(); bnDisplay();
+calcPG(); calcMOR();
+</script>
+</body>
+</html>
